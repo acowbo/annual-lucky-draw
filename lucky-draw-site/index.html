@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>年会抽奖系统 · Lucky Draw</title>
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">✦</span>
+        <div>
+          <h1>年会抽奖系统</h1>
+          <p>名额不超 · 出局可配 · 现场可控</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-ghost" id="btn-fullscreen" title="全屏展示">⛶ 全屏</button>
+        <button class="btn btn-ghost danger" id="btn-reset" title="清空全部数据">重置数据</button>
+      </div>
+    </header>
+
+    <nav class="tabs" id="tabs">
+      <button class="tab active" data-tab="stage">🎡 抽奖现场</button>
+      <button class="tab" data-tab="prizes">🎁 奖项设置</button>
+      <button class="tab" data-tab="people">👥 名单管理</button>
+      <button class="tab" data-tab="history">🏆 中奖记录</button>
+    </nav>
+
+    <main class="main">
+      <!-- ============ 抽奖现场 ============ -->
+      <section class="panel active" id="panel-stage">
+        <div class="stage-layout">
+          <div class="stage-screen" id="stage-screen">
+            <div class="stage-glow"></div>
+            <div class="stage-confetti" id="confetti"></div>
+            <div class="stage-head">
+              <span class="stage-kicker" id="stage-kicker">即将抽取</span>
+              <h2 class="stage-prize" id="stage-prize">一等奖</h2>
+              <p class="stage-sub" id="stage-sub">准备好了吗？点击开始，让好运滚动起来</p>
+            </div>
+
+            <div class="rolling-area" id="rolling-area">
+              <div class="globe-container" id="globe-container"></div>
+              <div class="rolling-placeholder" id="rolling-placeholder">
+                <span>✨</span>
+                <p>幸运即将揭晓</p>
+              </div>
+              <div class="rolling-grid" id="rolling-grid"></div>
+            </div>
+
+            <div class="stage-footer">
+              <span class="stat-pill">参与 <b id="stat-people">0</b> 人</span>
+              <span class="stat-pill">已出局 <b id="stat-out">0</b> 人</span>
+              <span class="stat-pill">可抽 <b id="stat-left">0</b> 人</span>
+            </div>
+          </div>
+
+          <aside class="control-card">
+            <h3>现场控制台</h3>
+            <p class="control-hint">规则随时可调，改完立即生效</p>
+
+            <label class="field-label">抽取奖项</label>
+            <select id="control-prize" class="select"></select>
+
+            <div class="rule-line" id="control-rule">—</div>
+
+            <div class="field-row">
+              <div>
+                <label class="field-label">本轮抽取人数</label>
+                <input type="number" id="control-count" class="input" min="1" max="999" value="1" />
+              </div>
+              <div>
+                <label class="field-label">该奖剩余名额</label>
+                <div class="readonly-box" id="control-remaining">—</div>
+              </div>
+            </div>
+            <p class="cap-hint" id="cap-hint"></p>
+
+            <label class="toggle-row globe-toggle" id="globe-toggle-row" title="滚动阶段用 3D 名字星球，揭晓时切回大卡片">
+              <input type="checkbox" id="control-globe" checked />
+              <span>🌐 3D 星球滚动效果</span>
+              <span class="globe-badge" id="globe-badge">加载中</span>
+            </label>
+
+            <div class="control-buttons">
+              <button class="btn btn-primary btn-lg" id="btn-start">🎲 开始抽奖</button>
+              <button class="btn btn-danger btn-lg" id="btn-stop" disabled>🛑 停止并揭晓</button>
+            </div>
+            <button class="btn btn-ghost btn-block" id="btn-redraw" disabled>↩️ 重抽上一轮</button>
+
+            <div class="shortcut-tip">
+              <span class="kbd">空格</span> 开始 / 停止　<span class="kbd">F</span> 全屏　<span class="kbd">Esc</span> 退出
+            </div>
+          </aside>
+        </div>
+
+        <div class="recent-block">
+          <div class="block-head">
+            <h3>最近中奖</h3>
+            <button class="link-btn" data-goto="history">查看全部 →</button>
+          </div>
+          <div class="recent-list" id="recent-list">
+            <p class="empty-text">还没有中奖记录，开始第一抽吧 ✨</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 奖项设置 ============ -->
+      <section class="panel" id="panel-prizes">
+        <div class="section-head">
+          <div>
+            <h2>奖项设置</h2>
+            <p>每个奖项独立配置名额与出局规则，现场可随时改</p>
+          </div>
+          <button class="btn btn-primary" id="btn-add-prize">+ 新增奖项</button>
+        </div>
+
+        <div class="legend-box">
+          <div><b>中奖后出局</b>：该奖中奖者从后续所有奖项的奖池中移除，不会再中后面的奖。</div>
+          <div><b>中奖后保留</b>：该奖中奖者仍留在奖池，可继续参与后面奖项（也可能重复中奖）。</div>
+          <div><b>暂停该奖</b>：临时从抽奖选择中隐藏，名单和记录都保留。</div>
+        </div>
+
+        <div class="card-list" id="prize-list"></div>
+        <div class="tip-box">
+          💡 用 <b>↑ ↓</b> 调整抽取顺序。名额改动后不会小于"已抽出"人数；出局规则改动后，奖池会按新规则立即重算。
+        </div>
+      </section>
+
+      <!-- ============ 名单管理 ============ -->
+      <section class="panel" id="panel-people">
+        <div class="section-head">
+          <div>
+            <h2>名单管理</h2>
+            <p>批量粘贴姓名即可导入，支持"姓名,部门"格式</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn btn-ghost" id="btn-demo">载入示例</button>
+            <button class="btn btn-ghost danger" id="btn-clear-people">清空名单</button>
+          </div>
+        </div>
+
+        <div class="import-card">
+          <label class="field-label">粘贴名单（每行一位，或用逗号/空格分隔）</label>
+          <textarea id="import-text" class="textarea" rows="4" placeholder="张三,技术部&#10;李四,市场部&#10;王五"></textarea>
+          <div class="import-actions">
+            <button class="btn btn-primary" id="btn-import">导入名单</button>
+            <label class="toggle-row inline">
+              <input type="checkbox" id="import-append" />
+              <span>追加到现有名单（默认覆盖）</span>
+            </label>
+          </div>
+          <p class="import-msg" id="import-msg"></p>
+        </div>
+
+        <div class="people-toolbar">
+          <input type="text" id="people-search" class="input search" placeholder="🔍 搜索姓名 / 部门" />
+          <div class="toolbar-right">
+            <button class="btn btn-ghost btn-sm" id="btn-export-eligible">导出剩余名单</button>
+            <span class="people-count" id="people-count">共 0 人</span>
+          </div>
+        </div>
+        <div class="people-table-wrap">
+          <table class="table" id="people-table">
+            <thead><tr><th>#</th><th>姓名</th><th>部门</th><th>状态</th><th>操作</th></tr></thead>
+            <tbody id="people-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============ 中奖记录 ============ -->
+      <section class="panel" id="panel-history">
+        <div class="section-head">
+          <div>
+            <h2>中奖记录</h2>
+            <p>所有抽奖结果都在这里，可导出留档</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn btn-ghost" id="btn-export">⬇️ 导出 CSV</button>
+            <button class="btn btn-ghost danger" id="btn-clear-history">清空记录</button>
+          </div>
+        </div>
+        <div class="history-toolbar">
+          <select id="history-filter" class="select"></select>
+          <span class="people-count" id="history-count">共 0 条</span>
+        </div>
+        <div class="people-table-wrap">
+          <table class="table" id="history-table">
+            <thead><tr><th>#</th><th>奖项</th><th>姓名</th><th>部门</th><th>时间</th><th>操作</th></tr></thead>
+            <tbody id="history-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-left">
+        <span>年会抽奖系统 · 数据保存在本机浏览器，刷新不丢失</span>
+        <span class="footer-tools">
+          <button class="link-btn" id="btn-backup">备份数据</button>
+          <button class="link-btn" id="btn-restore">恢复数据</button>
+        </span>
+      </div>
+      <span id="save-status"></span>
+    </footer>
+  </div>
+
+  <div class="modal-mask" id="modal-mask">
+    <div class="modal">
+      <h3 id="modal-title">确认操作</h3>
+      <p id="modal-text"></p>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="modal-cancel">取消</button>
+        <button class="btn btn-danger" id="modal-ok">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="restore-file" accept="application/json,.json" style="display:none" />
+
+  <script src="./js/vendor/three.min.js"></script>
+  <script src="./js/globe.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

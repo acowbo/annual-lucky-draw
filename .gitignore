@@ -1,0 +1,21 @@
+# 依赖与构建产物
+node_modules/
+dist/
+*.zip
+
+# EdgeOne 部署缓存与本地配置（含凭据，切勿提交）
+.edgeone/
+**/.edgeone/
+.env
+**/.env
+.env.*
+
+# 浏览器测试临时文件
+.playwright-cli/
+
+# WorkBuddy 项目数据
+.workbuddy/
+
+# 系统文件
+.DS_Store
+Thumbs.db
